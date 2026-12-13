@@ -1,0 +1,33 @@
+# systemd unit for running ReconAI permanently on a server.
+# 1. Install into /opt/ReconAI (or change the paths below) and run ./install.sh
+# 2. sudo useradd --system --home /opt/ReconAI/data reconai && sudo chown -R reconai: /opt/ReconAI
+# 3. sudo openssl req -x509 -newkey rsa:2048 -nodes -days 825 -subj "/CN=reconai" \
+#        -keyout /opt/ReconAI/data/tls/key.pem -out /opt/ReconAI/data/tls/cert.pem   (or start ./run.sh once)
+# 4. sudo cp deploy/reconai.service /etc/systemd/system/ && sudo systemctl enable --now reconai
+# The dashboard listens on 127.0.0.1 by default; expose it only behind a firewall, VPN or reverse proxy.
+
+[Unit]
+Description=ReconAI bug bounty recon dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=reconai
+Group=reconai
+WorkingDirectory=/opt/ReconAI
+Environment=PATH=/opt/ReconAI/tools:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/opt/ReconAI/data
+ExecStart=/opt/ReconAI/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8443 \
+  --ssl-keyfile /opt/ReconAI/data/tls/key.pem --ssl-certfile /opt/ReconAI/data/tls/cert.pem \
+  --proxy-headers --no-server-header
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/ReconAI/data /opt/ReconAI/wordlists/custom
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

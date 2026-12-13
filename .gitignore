@@ -1,0 +1,25 @@
+# runtime data — never commit (database, scan output, TLS keys, generated password, templates)
+data/reconai.db*
+data/scans/
+data/tls/
+data/nuclei-templates/
+data/initial-admin-password.txt
+data/skills/testing/reports/*.md
+
+# installed tools, wordlists and environments
+tools/
+wordlists/*
+!wordlists/custom/
+venv/
+.venv/
+
+# python / editors / OS
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/
+!wordlists/README.md
